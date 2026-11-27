@@ -1,19 +1,11 @@
 "use client";
 
 import { FormEvent, ReactNode, useState } from "react";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, HandIcon } from "lucide-react";
 import { CONTACT_EMAIL } from "@/data/studio";
 import type { FormResult } from "@/lib/form-validation";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { Button } from "./button-link";
+import { Modal } from "./modal";
 import { textLinkClasses } from "./text-link";
 
 type Status =
@@ -107,17 +99,13 @@ export function InquiryForm({
         {sending ? "Sending…" : submitLabel}
       </Button>
 
-      <AlertDialog open={blockedMessage !== null} onOpenChange={(open) => !open && setBlockedMessage(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Not interested</AlertDialogTitle>
-            <AlertDialogDescription>{blockedMessage}</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogAction>OK</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <Modal
+        open={blockedMessage !== null}
+        onOpenChange={(open) => !open && setBlockedMessage(null)}
+        icon={<HandIcon />}
+        title="Not interested"
+        description={blockedMessage}
+      />
     </form>
   );
 }
