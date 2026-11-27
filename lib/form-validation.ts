@@ -1,4 +1,4 @@
-export type FormResult = { ok: true } | { ok: false; error: string };
+export type FormResult = { ok: true } | { ok: false; error: string; blocked?: true };
 
 export const FIELD_LIMITS = { name: 100, email: 200, company: 150, message: 4000 } as const;
 export const MIN_MESSAGE_LENGTH = 10;

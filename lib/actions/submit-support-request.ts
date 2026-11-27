@@ -9,6 +9,7 @@ import {
   validateSender,
   type FormResult,
 } from "@/lib/form-validation";
+import { screenBlockedSender } from "@/lib/screen-blocked-sender";
 import { sendTelegramMessage } from "@/lib/sendTelegramMessage";
 
 export async function submitSupportRequest(formData: FormData): Promise<FormResult> {
@@ -22,6 +23,9 @@ export async function submitSupportRequest(formData: FormData): Promise<FormResu
   if (!app) return { ok: false, error: "We could not find that app." };
   const error = validateSender(name, email) ?? validateMessage(message);
   if (error) return { ok: false, error };
+
+  const blocked = await screenBlockedSender(`Support request: ${app.metadata.name}`, { name, email, message });
+  if (blocked) return blocked;
 
   const delivered = await sendTelegramMessage(
     [`New support request: ${app.metadata.name}`, `From: ${name}`, `Email: ${email}`, "", message].join("\n")

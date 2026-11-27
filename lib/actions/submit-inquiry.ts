@@ -9,6 +9,7 @@ import {
   validateSender,
   type FormResult,
 } from "@/lib/form-validation";
+import { screenBlockedSender } from "@/lib/screen-blocked-sender";
 import { sendTelegramMessage } from "@/lib/sendTelegramMessage";
 
 export async function submitInquiry(formData: FormData): Promise<FormResult> {
@@ -25,6 +26,9 @@ export async function submitInquiry(formData: FormData): Promise<FormResult> {
     (company.length > FIELD_LIMITS.company ? "Company name is too long." : null) ??
     validateMessage(message);
   if (error) return { ok: false, error };
+
+  const blocked = await screenBlockedSender("Contact inquiry", { name, email, company, message });
+  if (blocked) return blocked;
 
   const lines = ["New website inquiry", `From: ${name}`, `Email: ${email}`];
   if (company) lines.push(`Company: ${company}`);

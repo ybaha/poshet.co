@@ -4,6 +4,15 @@ import { FormEvent, ReactNode, useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { CONTACT_EMAIL } from "@/data/studio";
 import type { FormResult } from "@/lib/form-validation";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "./button-link";
 import { textLinkClasses } from "./text-link";
 
@@ -31,6 +40,7 @@ export function InquiryForm({
   successMessage = "We will get back to you as soon as we can.",
 }: InquiryFormProps) {
   const [status, setStatus] = useState<Status>({ state: "idle" });
+  const [blockedMessage, setBlockedMessage] = useState<string | null>(null);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -42,6 +52,9 @@ export function InquiryForm({
       if (result.ok) {
         form.reset();
         setStatus({ state: "success" });
+      } else if (result.blocked) {
+        setStatus({ state: "idle" });
+        setBlockedMessage(result.error);
       } else {
         setStatus({ state: "error", message: result.error });
       }
@@ -93,6 +106,18 @@ export function InquiryForm({
       <Button type="submit" disabled={sending} className="w-full">
         {sending ? "Sending…" : submitLabel}
       </Button>
+
+      <AlertDialog open={blockedMessage !== null} onOpenChange={(open) => !open && setBlockedMessage(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Not interested</AlertDialogTitle>
+            <AlertDialogDescription>{blockedMessage}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogAction>OK</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </form>
   );
 }
